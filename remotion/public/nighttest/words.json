@@ -1,0 +1,149 @@
+[
+ {
+  "word": "Midnight",
+  "start": 0.35,
+  "end": 0.929,
+  "seg": "a1",
+  "punct": "."
+ },
+ {
+  "word": "Two",
+  "start": 1.209,
+  "end": 1.68,
+  "seg": "a2",
+  "punct": ""
+ },
+ {
+  "word": "miles",
+  "start": 1.68,
+  "end": 1.786,
+  "seg": "a2",
+  "punct": ""
+ },
+ {
+  "word": "from",
+  "start": 1.786,
+  "end": 2.058,
+  "seg": "a2",
+  "punct": ""
+ },
+ {
+  "word": "shore",
+  "start": 2.058,
+  "end": 2.227,
+  "seg": "a2",
+  "punct": "."
+ },
+ {
+  "word": "You",
+  "start": 2.677,
+  "end": 3.029,
+  "seg": "b1",
+  "punct": ""
+ },
+ {
+  "word": "paddle",
+  "start": 3.029,
+  "end": 3.308,
+  "seg": "b1",
+  "punct": "."
+ },
+ {
+  "word": "And",
+  "start": 3.688,
+  "end": 3.977,
+  "seg": "b2",
+  "punct": ""
+ },
+ {
+  "word": "something",
+  "start": 3.977,
+  "end": 4.311,
+  "seg": "b2",
+  "punct": ""
+ },
+ {
+  "word": "under",
+  "start": 4.311,
+  "end": 4.619,
+  "seg": "b2",
+  "punct": ""
+ },
+ {
+  "word": "the",
+  "start": 4.619,
+  "end": 4.679,
+  "seg": "b2",
+  "punct": ""
+ },
+ {
+  "word": "raft",
+  "start": 4.679,
+  "end": 4.817,
+  "seg": "b2",
+  "punct": ""
+ },
+ {
+  "word": "paddles",
+  "start": 4.817,
+  "end": 5.032,
+  "seg": "b2",
+  "punct": ""
+ },
+ {
+  "word": "back",
+  "start": 5.032,
+  "end": 5.393,
+  "seg": "b2",
+  "punct": "."
+ },
+ {
+  "word": "Rule",
+  "start": 6.093,
+  "end": 6.528,
+  "seg": "c1",
+  "punct": ""
+ },
+ {
+  "word": "one",
+  "start": 6.528,
+  "end": 6.721,
+  "seg": "c1",
+  "punct": "."
+ },
+ {
+  "word": "Never",
+  "start": 6.941,
+  "end": 7.46,
+  "seg": "c2",
+  "punct": ""
+ },
+ {
+  "word": "look",
+  "start": 7.46,
+  "end": 7.539,
+  "seg": "c2",
+  "punct": ""
+ },
+ {
+  "word": "at",
+  "start": 7.539,
+  "end": 7.736,
+  "seg": "c2",
+  "punct": ""
+ },
+ {
+  "word": "the",
+  "start": 7.736,
+  "end": 7.856,
+  "seg": "c2",
+  "punct": ""
+ },
+ {
+  "word": "water",
+  "start": 7.856,
+  "end": 8.007,
+  "seg": "c2",
+  "punct": "."
+ }
+]
