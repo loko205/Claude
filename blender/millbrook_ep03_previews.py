@@ -77,7 +77,8 @@ def clip_hook(t):
     crawler = (lerp(cx, cxe, dodge), lerp(cy, cye, dodge), lerp(rz, rze, dodge))
     stow = sm((t - 0.45) / 0.28)            # the left hand leaves the floor and is laid back along its side
     free = sm((t - 1.38) / 0.3)             # the right hand lets go
-    mb.hook_setup(back=0.32 * (1 - creep), close=snap, crawler=crawler, left=(-0.2, 1.0))
+    mb.hook_setup(back=0.32 * (1 - creep), close=snap, crawler=crawler)
+    grip, other = mb.HOOK_GRIP, ("R" if mb.HOOK_GRIP == "L" else "L")
     # the kid: tips forward over his feet while they are pulled back, then slides in on his stomach
     root = o["KID_ctrl_root"]
     pitch = 90.0 * yank
@@ -99,8 +100,7 @@ def clip_hook(t):
         mb.set_face("KID", "shock", (0.0, -0.8))
     else:
         mb.set_face("KID", "scream", (0.0, 0.3))
-    mb.crawler_grip_shin(back=0.32 * (1 - creep), close=snap * (1 - 0.6 * free), zmax=0.5,
-                         pole=lerp3((0.1, -1.0, 0.0), (-0.78, -0.62, 0.55), back))
+    mb.crawler_grip_shin(back=0.32 * (1 - creep), close=snap * (1 - 0.6 * free), zmax=0.5)
 
     def stow_arm(s, a):                     # blend an arm from where it is to laid back along the flank
         h = o["CRAWLER_ctrl_hand_" + s]
@@ -117,9 +117,9 @@ def clip_hook(t):
                          zmax=0.5)
 
     if stow > 0:                            # the left hand leaves the floor
-        stow_arm("L", stow)
+        stow_arm(other, stow)
     if free > 0:                            # the right one lets go once he is in; he slides the rest
-        stow_arm("R", free)
+        stow_arm(grip, free)
     o["LGT_night_underbed"].data.energy = lerp(8.0, 4.5, drag)
     mb.crawler_gaze("CRAWLER", lerp(0.25, -0.2, back), lerp(0.35, 0.05, back))
     c0, tgt, lens = mb.HOOK_CAM

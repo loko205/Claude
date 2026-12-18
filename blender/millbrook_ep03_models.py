@@ -36,7 +36,7 @@ PAL = dict(
     dad_top="#4F9A8A", dad_pants="#6F6C70", dad_hair="#8A6E5C", dad_shoe="#555A6A",
     slipper="#5DB56A", slipper_dk="#2F6B3A", shoe_heel="#363B4C",
     ink="#14161E", eye="#F7F7F4", drop="#6FA9E6", tongue="#C2414C",
-    crawler="#0B0C12", glow="#FFFFFF",
+    crawler="#060608", crawler_eye="#E4EAEE", crawler_mouth="#7C7A77", glow="#FFFFFF",
     wall="#56668F", ceiling="#AAB0BF", floor="#9E9186", rug="#BD667B", rug_edge="#D6CABB",
     duvet="#2E60B6", pillow="#7B98C8", mattress="#E4E2DE", wood="#7A5238", wood_dk="#59392A",
     frame_w="#D9D6D4", clock="#16171B", digit="#FF6A5C", photo="#C68658", photo_in="#E2B58C",
@@ -819,56 +819,208 @@ def build_dad(P="DAD", slippers=False, neck=False):
 
 
 # ----------------------------------------------------------------------------- crawler
-CR = dict(body=(0.5, 1.0, 0.14), sh_x=0.3, sh_y=-0.4, arm1=0.86, arm2=0.84, arm_t=0.05,
+CR = dict(sh_x=0.25, sh_y=-0.4, arm1=0.86, arm2=0.84, arm_t=0.038,
           palm=(0.15, 0.18, 0.045), ft=0.022, pitch=0.032, root=0.012, fa=0.13, fb=0.11, fc=0.085,
           flen=(0.9, 1.0, 1.07, 0.98, 0.8), thumb=(0.03, 0.085, 0.075),
-          leg1=0.42, leg2=0.4, head=(0.66, 0.46, 0.38), head_c=(0.0, -0.15, 0.14),
-          eye=((0.158, 0.03, 0.118), (-0.15, 0.0, 0.098)), pupil=0.011)
-CR_BODY_ROT = (0.0, 5.0, 0.0)            # one shoulder sits lower than the other
-CR_HEAD_ROT = (-4.0, 12.0, 6.0)          # the head hangs crooked on the body
+          leg1=0.5, leg2=0.5, leg_t=0.04, hip=(0.085, 0.43, 0.0), body_z=0.16)
 FINGER_LIFT = (0.0, 0.3, 1.0, 0.5, 0.15, 0.8)   # thumb, fingers 1..5: how much each one arches
 
+# Three heads for the same starved body. Head sections are (z, cx, cy, left, right, front, back, chamfer):
+# octagons stacked upwards, the face looks to -Y. eyes: (x, z, radius), the creature's left one first.
+CR_DESIGNS = {
+    "A": dict(name="Langschaedel", body_rot=(-12.0, 5.0, 0.0), head_rot=(11.0, 15.0, -9.0), head_at=(0.015, -0.66, -0.05),
+              head_k=1.05, hump=0.0, blades=0.0,
+              head=((-0.20, 0.0, -0.10, 0.035, 0.03, 0.07, 0.05, 0.015), (-0.12, 0.0, -0.10, 0.07, 0.06, 0.095, 0.07, 0.025),
+                    (-0.02, 0.0, -0.10, 0.09, 0.085, 0.10, 0.09, 0.03), (0.08, 0.0, -0.10, 0.08, 0.075, 0.10, 0.10, 0.03),
+                    (0.20, 0.012, -0.10, 0.095, 0.075, 0.10, 0.12, 0.035), (0.28, 0.02, -0.09, 0.06, 0.04, 0.06, 0.09, 0.03)),
+              eyes=((0.044, 0.075, 0.021), (-0.037, 0.058, 0.015)),
+              brow=((0.004, 0.093, 0.125, 0.03, -12.0),), cheek=(),
+              mouth=dict(z=-0.092, rise=0.034, tilt=0.010, back=0.62, h=0.008)),
+    "B": dict(name="Schiefkopf", body_rot=(-16.0, -6.0, 0.0), head_rot=(15.0, -29.0, -10.0), head_at=(-0.02, -0.61, -0.10),
+              head_k=1.22, hump=0.035, blades=1.0,
+              head=((-0.13, -0.02, -0.10, 0.05, 0.09, 0.09, 0.06, 0.02), (-0.05, -0.01, -0.10, 0.10, 0.13, 0.11, 0.09, 0.035),
+                    (0.05, 0.0, -0.10, 0.13, 0.11, 0.11, 0.11, 0.04), (0.14, 0.01, -0.10, 0.15, 0.07, 0.11, 0.12, 0.04),
+                    (0.21, 0.035, -0.09, 0.11, 0.015, 0.07, 0.09, 0.03)),
+              eyes=((0.078, 0.092, 0.019), (-0.058, 0.036, 0.012)),
+              brow=((-0.002, 0.094, 0.19, 0.03, -22.0),), cheek=(),
+              mouth=dict(z=-0.045, rise=0.030, tilt=0.028, back=0.7, h=0.009)),
+    "C": dict(name="Hohlgesicht", body_rot=(-8.0, 4.0, 0.0), head_rot=(4.0, 30.0, -24.0), head_at=(0.03, -0.80, -0.03),
+              head_k=1.15, hump=0.012, blades=0.45, neck_drop=0.02,
+              head=((-0.15, 0.0, -0.08, 0.045, 0.04, 0.08, 0.06, 0.02), (-0.08, 0.0, -0.08, 0.075, 0.07, 0.10, 0.17, 0.03),
+                    (0.02, 0.0, -0.08, 0.085, 0.08, 0.105, 0.40, 0.035), (0.10, -0.01, -0.08, 0.08, 0.085, 0.10, 0.52, 0.035),
+                    (0.16, -0.015, -0.08, 0.05, 0.065, 0.07, 0.42, 0.03)),
+              eyes=((0.047, 0.062, 0.013), (-0.045, 0.07, 0.011)),
+              brow=((0.0, 0.083, 0.13, 0.03, 5.0),), cheek=(),
+              mouth=dict(z=-0.052, rise=0.022, tilt=-0.008, back=0.42, h=0.008)),
+}
+CRAWLER_DESIGN = "A"
+CR_BODY_ROT = CR_DESIGNS[CRAWLER_DESIGN]["body_rot"]
+CR_HEAD_ROT = CR_DESIGNS[CRAWLER_DESIGN]["head_rot"]
 
-def build_crawler(P="CRAWLER"):
-    """The thing under the bed: flat black body with a hump, extremely long thin arms, a big crooked head,
-    two unequal glowing white eyes with pin-point pupils, no mouth. Six digits per hand: five fingers with
-    three joints each plus a thumb that grows out of a block on the side of the palm; every digit is rooted
-    inside the palm, every joint carries a knuckle. Built lying on its belly, head to -Y."""
+
+def ring_at(rings, s):
+    """Section of a loft at height s (linear between the given rings)."""
+    if s <= rings[0][0]:
+        return tuple(rings[0])
+    for a, b in zip(rings, rings[1:]):
+        if s <= b[0]:
+            t = (s - a[0]) / (b[0] - a[0])
+            return tuple(a[i] + (b[i] - a[i]) * t for i in range(8))
+    return tuple(rings[-1])
+
+
+def ring_xy(r):
+    """The eight corners of a section, counter-clockwise seen from above, starting at the front."""
+    _, cx, cy, wl, wr, df, db, ch = r
+    ch = min(ch, 0.48 * (wl + wr), 0.48 * (df + db))
+    return [(cx - wr + ch, cy - df), (cx + wl - ch, cy - df), (cx + wl, cy - df + ch), (cx + wl, cy + db - ch),
+            (cx + wl - ch, cy + db), (cx - wr + ch, cy + db), (cx - wr, cy + db - ch), (cx - wr, cy - df + ch)]
+
+
+def loft(name, rings, m, c, parent, loc=(0, 0, 0), axis="z"):
+    """Angular solid from stacked octagonal sections, flat shaded. axis 'z': sections stack upwards, front is
+    -Y. axis 'y': they run along +Y, 'front' becomes up (the back of a creature lying on its belly)."""
+    bm = bmesh.new()
+    vr = []
+    for r in rings:
+        pts = ring_xy(r)
+        vr.append([bm.verts.new((x, y, r[0]) if axis == "z" else (x, r[0], -y)) for x, y in pts])
+    for a, b in zip(vr, vr[1:]):
+        for i in range(8):
+            j = (i + 1) % 8
+            bm.faces.new((a[i], a[j], b[j], b[i]))
+    bm.faces.new(list(reversed(vr[0])))
+    bm.faces.new(vr[-1])
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+    for f in bm.faces:
+        f.smooth = False
+    me = bpy.data.meshes.new(name)
+    bm.to_mesh(me)
+    bm.free()
+    me.materials.append(m)
+    return _finish(bpy.data.objects.new(name, me), c, parent, loc, None)
+
+
+def mouth_band(name, rings, m, c, parent, z=0.0, rise=0.03, tilt=0.0, back=0.5, h=0.01, n=7, lift=0.003):
+    """A closed mouth as a thin band that lies on the head and runs round its corners onto both sides:
+    far wider than a face should allow. rise lifts the corners (the grin), tilt makes it lopsided."""
+    def path(zz):
+        p = ring_xy(ring_at(rings, zz))
+        mix = lambda a, b, t: (a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t)
+        return [mix(p[7], p[6], back), p[7], p[0], p[1], p[2], mix(p[2], p[3], back)]
+    base = path(z)
+    seg = [math.dist(a, b) for a, b in zip(base, base[1:])]
+    total, mid = sum(seg), sum(seg[:2]) + seg[2] / 2
+    half = max(mid, total - mid)
+    bm = bmesh.new()
+    done = 0.0
+    for k in range(5):
+        prev = None
+        for i in range(n + 1):
+            f = i / n
+            u = (done + seg[k] * f - mid) / half
+            zz = z + rise * abs(u) ** 2.0 + tilt * u
+            p = path(zz)
+            (ax, ay), (bx, by) = p[k], p[k + 1]
+            ln = math.hypot(bx - ax, by - ay) or 1.0
+            nx, ny = (by - ay) / ln, -(bx - ax) / ln
+            x, y = ax + (bx - ax) * f + nx * lift, ay + (by - ay) * f + ny * lift
+            hh = h * (1.0 - 0.7 * abs(u) ** 3) / 2
+            cur = (bm.verts.new((x, y, zz - hh)), bm.verts.new((x, y, zz + hh)))
+            if prev:
+                bm.faces.new((prev[0], cur[0], cur[1], prev[1]))
+            prev = cur
+        done += seg[k]
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+    me = bpy.data.meshes.new(name)
+    bm.to_mesh(me)
+    bm.free()
+    me.materials.append(m)
+    ob = bpy.data.objects.new(name, me)
+    ob.visible_shadow = False
+    return _finish(ob, c, parent, (0, 0, 0), None)
+
+
+def build_crawler(P="CRAWLER", design=None):
+    """The thing under the bed: a pitch-black, starved, human-like body folded up like a spider. Ribs and
+    spine show, arms and legs are far too long, the hands have six bony digits (five fingers with three
+    joints each plus a thumb that grows out of a block on the side of the palm). The head is long, lopsided
+    and angular, with two small milky eyes without pupils set deep under a brow, no nose, no hair, and a
+    closed mouth that runs round onto the sides of the head. CR_DESIGNS holds three heads / postures.
+    Built lying on its belly, head to -Y."""
+    global CRAWLER_DESIGN, CR_BODY_ROT, CR_HEAD_ROT
+    CRAWLER_DESIGN = design or CRAWLER_DESIGN
+    G = CR_DESIGNS[CRAWLER_DESIGN]
+    CR_BODY_ROT, CR_HEAD_ROT = G["body_rot"], G["head_rot"]
     c = P
     coll(c)
-    blk = mat("crawler", 0.75)
-    glow = mat("glow", 0.5, emit=16.0)
-    ink = mat("ink", 0.8)
-    bw, bl, bt = CR["body"]
-    at = CR["arm_t"]
+    blk = mat("crawler", 0.42)
+    milk = mat("crawler_eye", 0.5, emit=7.0)
+    lip = mat("crawler_mouth", 0.6, emit=0.12)
+    at, shx, shy = CR["arm_t"], CR["sh_x"], CR["sh_y"]
     root = empty(P + "_ctrl_root", (0, 0, 0), c, None, 0.5, "ARROWS")
-    body = empty(P + "_ctrl_body", (0, 0, bt / 2 + 0.035), c, root, 0.3, "CUBE", rot=CR_BODY_ROT)
-    box(P + "_body", (bw, bl, bt), (0, 0.025, 0), blk, c, body, bevel=0.04, seg=2)
-    box(P + "_hump", (bw * 0.62, 0.44, 0.13), (0.035, -0.2, bt / 2 + 0.015), blk, c, body, bevel=0.04, seg=2, rot=(7, 0, 4))
-    box(P + "_neck", (0.3, 0.22, 0.16), (0.01, -0.47, 0.07), blk, c, body, bevel=0.03, seg=2)
-    hw, hd, hh = CR["head"]
-    hx, hy, hz = CR["head_c"]
-    head = empty(P + "_ctrl_head", (0.02, -0.5, 0.07), c, body, 0.25, "SPHERE", rot=CR_HEAD_ROT)
-    box(P + "_head", (hw, hd, hh), (hx, hy, hz), blk, c, head, bevel=0.04, seg=2)
-    fy = hy - hd / 2 - 0.003
-    for (s, sx), (ex, ez, er) in zip((("L", 1), ("R", -1)), CR["eye"]):
-        eye = empty(f"{P}_ctrl_eye_{s}", (ex, fy, hz + ez), c, head, 0.05, "CIRCLE")
-        flat_mesh(f"{P}_eye_{s}_glow", [p_disc(er, er, 40)], glow, c, eye)
-        flat_mesh(f"{P}_eye_{s}_pupil", [p_disc(CR["pupil"], CR["pupil"], 16)], ink, c, eye, (0, -0.002, 0))
-    ld = bpy.data.lights.new(P + "_eye_light", "POINT")      # the eyes throw a cold glow on what is in front of them
-    ld.energy, ld.color, ld.shadow_soft_size = 3.0, (0.86, 0.92, 1.0), 0.06
-    _finish(bpy.data.objects.new(P + "_eye_light", ld), c, head, (0, fy - 0.2, hz), None)
+    body = empty(P + "_ctrl_body", (0, 0, CR["body_z"]), c, root, 0.3, "CUBE", rot=CR_BODY_ROT)
+    hump = G["hump"]
+    T = ((-0.47, 0, 0, 0.05, 0.05, 0.04, 0.04, 0.02), (-0.41, 0, 0, shx - 0.03, shx - 0.03, 0.055 + hump * 0.5, 0.045, 0.03),
+         (-0.25, 0, 0, 0.135, 0.135, 0.07 + hump, 0.055, 0.035), (-0.08, 0, 0, 0.10, 0.10, 0.05 + hump * 0.4, 0.04, 0.03),
+         (0.10, 0, 0, 0.05, 0.05, 0.035, 0.03, 0.02), (0.30, 0, 0, 0.045, 0.045, 0.032, 0.03, 0.02),
+         (0.40, 0, 0, 0.11, 0.11, 0.045, 0.04, 0.03), (0.50, 0, 0, 0.08, 0.08, 0.035, 0.03, 0.02))
+    loft(P + "_torso", T, blk, c, body, axis="y")
+    for i, s in enumerate((-0.34, -0.28, -0.22, -0.16, -0.10)):                    # ribs
+        r = ring_at(T, s)
+        box(f"{P}_rib_{i}", (r[3] + r[4] + 0.018, 0.02, r[5] + r[6] - 0.03), (0, s, (r[5] - r[6]) / 2), blk, c, body, bevel=0.008)
+    for i in range(10):                                                            # spine
+        s = -0.40 + i * 0.088
+        r = ring_at(T, s)
+        box(f"{P}_spine_{i}", (0.03, 0.036, 0.03), (0, s, r[5] + 0.003), blk, c, body, bevel=0.005, rot=(0, 45, 0))
+    box(P + "_clavicle", (2 * shx + 0.04, 0.06, 0.055), (0, shy, 0.04), blk, c, body, bevel=0.02)
+    if G["blades"] > 0:                                                            # shoulder blades stand up
+        for sx in (1, -1):
+            box(f"{P}_blade_{'L' if sx > 0 else 'R'}", (0.028, 0.17, 0.05 + 0.09 * G["blades"]),
+                (sx * 0.095, -0.30, 0.07 + hump + 0.03 * G["blades"]), blk, c, body, bevel=0.01, rot=(-22, sx * 20, sx * 9))
+    # neck: one thin bar from the chest to where the head hangs, two vertebrae on it
+    nb, hat = Vector((0, -0.45, 0.005)), Vector(G["head_at"])
+    d = hat - nb
+    nk = box(P + "_neck", (0.058, d.length + 0.05, 0.052), tuple(nb - d.normalized() * 0.02), blk, c, body, bevel=0.014, origin="k")
+    nk.rotation_euler = rot_y(-d, (0, 0, 1)).to_euler()
+    for i in (1, 2):
+        kb = box(f"{P}_neckbone_{i}", (0.03, 0.034, 0.03), tuple(nb + d * (i / 3.0) + Vector((0, 0, 0.028))), blk, c, body,
+                 bevel=0.005, rot=(0, 45, 0))
+    head = empty(P + "_ctrl_head", tuple(hat), c, body, 0.25, "SPHERE", rot=CR_HEAD_ROT)
+    geo = empty(P + "_head_geo", (0, 0, 0), c, head, 0.1)
+    geo.scale = (G["head_k"],) * 3
+    H = G["head"]
+    loft(P + "_head", H, blk, c, geo)
+    fy = lambda z: ring_at(H, z)[2] - ring_at(H, z)[5]                             # y of the face at height z
+    for (s, sx), (ex, ez, er) in zip((("L", 1), ("R", -1)), G["eyes"]):
+        eye = empty(f"{P}_ctrl_eye_{s}", (ex, fy(ez) - 0.002, ez), c, geo, 0.05, "CIRCLE")
+        flat_mesh(f"{P}_eye_{s}_glow", [p_disc(er, er * 0.86, 10)], milk, c, eye)
+    for i, (bx, bz, bw, bd, roll) in enumerate(G["brow"]):                         # the eyes sit deep under this
+        box(f"{P}_brow_{i}", (bw, bd, 0.026), (bx, fy(bz) - bd / 2 + 0.012, bz), blk, c, geo, bevel=0.009,
+            rot=(22, roll, 0))                                                     # low ridge, half a lid over each eye
+    for i, (kx, kz, kw, roll) in enumerate(G["cheek"]):                            # cheekbones
+        box(f"{P}_cheek_{i}", (kw, 0.034, 0.036), (kx, fy(kz) + 0.002, kz), blk, c, geo, bevel=0.013, rot=(-16, roll, 0))
+    mouth_band(P + "_mouth", H, lip, c, geo, **G["mouth"])
+    ld = bpy.data.lights.new(P + "_eye_light", "POINT")      # a trace of cold light in front of the face
+    ld.energy, ld.color, ld.shadow_soft_size = 0.7, (0.86, 0.92, 1.0), 0.05
+    _finish(bpy.data.objects.new(P + "_eye_light", ld), c, head, (0, fy(0.05) * G["head_k"] - 0.22, 0.05), None)
+    rd = bpy.data.lights.new(P + "_rim", "SPOT")             # side light from behind: lifts the outline off the dark
+    rd.energy, rd.color, rd.spot_size, rd.spot_blend, rd.shadow_soft_size = 7.0, (0.5, 0.68, 1.0), rad(80), 0.7, 0.12
+    rim = _finish(bpy.data.objects.new(P + "_rim", rd), c, root, (0.62, 0.55, 0.4), None)
+    rim.rotation_euler = rot_z(Vector((0.62, 0.55, 0.4)) - Vector((0.0, -0.62, 0.2)), (0, 0, 1)).to_euler()
     pw, pl, pt = CR["palm"]
     ft, tt, ta, tb = CR["ft"], CR["thumb"][0], CR["thumb"][1], CR["thumb"][2]
+    hx, hy, hz = CR["hip"]
+    lt = CR["leg_t"]
     for s, sx in (("L", 1), ("R", -1)):
-        sh = empty(f"{P}_ctrl_shoulder_{s}", (sx * CR["sh_x"], CR["sh_y"], 0.04), c, body, 0.1, "SPHERE")
-        box(f"{P}_shoulderknob_{s}", (0.11, 0.11, 0.09), (sx * (CR["sh_x"] - 0.03), CR["sh_y"], 0.04), blk, c, body, bevel=0.02)
-        box(f"{P}_upperarm_{s}", (at, CR["arm1"], at), (0, 0, 0), blk, c, sh, bevel=0.012, origin="k")
+        sh = empty(f"{P}_ctrl_shoulder_{s}", (sx * shx, shy, 0.04), c, body, 0.1, "SPHERE")
+        box(f"{P}_shoulderknob_{s}", (0.085, 0.085, 0.08), (sx * (shx - 0.01), shy, 0.04), blk, c, body, bevel=0.02)
+        box(f"{P}_upperarm_{s}", (at, CR["arm1"], at), (0, 0, 0), blk, c, sh, bevel=0.01, origin="k")
         el = empty(f"{P}_ctrl_elbow_{s}", (0, -CR["arm1"], 0), c, sh, 0.08, "SPHERE")
-        box(f"{P}_elbowknob_{s}", (at + 0.02, at + 0.02, at + 0.02), (0, 0, 0), blk, c, el, bevel=0.014, rot=(45, 0, 0))
-        box(f"{P}_forearm_{s}", (at - 0.008, CR["arm2"], at - 0.008), (0, 0, 0), blk, c, el, bevel=0.01, origin="k")
+        box(f"{P}_elbowknob_{s}", (at + 0.024, at + 0.024, at + 0.024), (0, 0, 0), blk, c, el, bevel=0.014, rot=(45, 0, 0))
+        box(f"{P}_forearm_{s}", (at - 0.006, CR["arm2"], at - 0.006), (0, 0, 0), blk, c, el, bevel=0.009, origin="k")
         ha = empty(f"{P}_ctrl_hand_{s}", (0, -CR["arm2"], 0), c, el, 0.08, "CUBE")   # wrist
-        box(f"{P}_wristknob_{s}", (0.075, 0.07, 0.05), (0, 0.004, 0), blk, c, ha, bevel=0.014)
+        box(f"{P}_wristknob_{s}", (0.07, 0.065, 0.05), (0, 0.004, 0), blk, c, ha, bevel=0.014)
         box(f"{P}_palm_{s}", (pw, pl, pt), (0, 0, 0), blk, c, ha, bevel=0.012, origin="k")
         empty(f"{P}_contact_palm_{s}", (0, -pl / 2, -pt / 2), c, ha, 0.04, "SPHERE")
         for i in range(1, 6):   # fingers 1..5, finger 1 next to the thumb; the pivot sits inside the palm
@@ -890,16 +1042,48 @@ def build_crawler(P="CRAWLER"):
         b = empty(f"{P}_ctrl_finger_{s}_0b", (0, -ta, 0), c, a, 0.03, "SPHERE")
         box(f"{P}_knuckle_{s}_0b", (tt + 0.005, tt + 0.005, tt + 0.005), (0, 0, 0), blk, c, b, bevel=0.007)
         box(f"{P}_finger_{s}_0b", (tt * 0.88, tb, tt * 0.88), (0, 0, 0), blk, c, b, bevel=0.007, origin="k")
-        hip = empty(f"{P}_ctrl_hip_{s}", (sx * 0.17, 0.48, 0), c, body, 0.1, "SPHERE")
-        box(f"{P}_hipknob_{s}", (0.1, 0.1, 0.09), (sx * 0.17, 0.47, 0), blk, c, body, bevel=0.02)
-        box(f"{P}_thigh_{s}", (0.07, CR["leg1"], 0.07), (0, 0, 0), blk, c, hip, bevel=0.015, origin="f")
-        kn = empty(f"{P}_ctrl_knee_{s}", (0, CR["leg1"], 0), c, hip, 0.08, "SPHERE")
-        box(f"{P}_kneeknob_{s}", (0.085, 0.085, 0.085), (0, 0, 0), blk, c, kn, bevel=0.014)
-        box(f"{P}_shin_{s}", (0.06, CR["leg2"], 0.06), (0, 0, 0), blk, c, kn, bevel=0.015, origin="f")
-        fo = empty(f"{P}_ctrl_foot_{s}", (0, CR["leg2"], 0), c, kn, 0.08, "CUBE")
-        box(f"{P}_foot_{s}", (0.09, 0.15, 0.04), (0, -0.02, 0), blk, c, fo, bevel=0.012, origin="f")
+        # legs: long, thin, built along -Y like the arms so the same reach solver folds them
+        hip = empty(f"{P}_ctrl_hip_{s}", (sx * hx, hy, hz), c, body, 0.1, "SPHERE")
+        box(f"{P}_hipknob_{s}", (0.08, 0.08, 0.075), (sx * hx, hy, hz), blk, c, body, bevel=0.02)
+        box(f"{P}_thigh_{s}", (lt, CR["leg1"], lt), (0, 0, 0), blk, c, hip, bevel=0.01, origin="k")
+        kn = empty(f"{P}_ctrl_knee_{s}", (0, -CR["leg1"], 0), c, hip, 0.08, "SPHERE")
+        box(f"{P}_kneeknob_{s}", (lt + 0.03, lt + 0.03, lt + 0.03), (0, 0, 0), blk, c, kn, bevel=0.014, rot=(45, 0, 0))
+        box(f"{P}_shin_{s}", (lt - 0.006, CR["leg2"], lt - 0.006), (0, 0, 0), blk, c, kn, bevel=0.009, origin="k")
+        fo = empty(f"{P}_ctrl_foot_{s}", (0, -CR["leg2"], 0), c, kn, 0.08, "CUBE")
+        box(f"{P}_foot_{s}", (0.065, 0.13, 0.03), (0, 0.02, 0), blk, c, fo, bevel=0.01, origin="k")
+        for i in (-1, 0, 1):                                                       # three long toes
+            box(f"{P}_toe_{s}_{i + 1}", (0.017, 0.1, 0.017), (i * 0.021, -0.1, -0.004), blk, c, fo, bevel=0.005,
+                origin="k", rot=(0, 0, -i * 13))
     crawler_rest(P)
     return root
+
+
+def set_crawler_design(design, P="CRAWLER"):
+    """Swap the creature for another entry of CR_DESIGNS (it is rebuilt from scratch, in rest pose)."""
+    for ob in list(coll(P).objects):
+        data = ob.data
+        bpy.data.objects.remove(ob, do_unlink=True)
+        if data is not None and data.users == 0:
+            (bpy.data.lights if hasattr(data, "energy") else bpy.data.meshes).remove(data)
+    return build_crawler(P, design)
+
+
+def crawler_legs(P="CRAWLER", feet=((0.42, 0.12), (0.36, 0.30)), zmax=0.55):
+    """Fold both legs up beside the body like a spider's: feet flat on the floor next to the hips, knees
+    high. feet = (left, right) in the crawler's floor frame (x sideways from the midline, y behind)."""
+    o = bpy.data.objects
+    upd()
+    R = o[P + "_ctrl_root"].matrix_world.to_3x3()
+    for (s, sx), (fx, fy) in zip((("L", 1), ("R", -1)), feet):
+        hip, kn = o[f"{P}_ctrl_hip_{s}"], o[f"{P}_ctrl_knee_{s}"]
+        tgt = crawler_point(P, sx * fx, fy, 0.03)
+        pole = R @ Vector((sx * 0.45, -0.25, 1.0))
+        for _ in range(8):
+            ik2(hip, kn, CR["leg1"], CR["leg2"], tgt, pole)
+            if kn.matrix_world.translation.z <= zmax:
+                break
+            pole = Vector((pole.x * 1.25, pole.y * 1.25, pole.z))
+        set_world_rot(o[f"{P}_ctrl_foot_{s}"], rot_y(-(R @ Vector((sx * 0.55, -0.85, 0))), (0, 0, 1)))
 
 
 def fingers(P, s, base=0.0, mid=0.0, tip=None, which=(1, 2, 3, 4, 5), thumb=None, vary=0.0, spread=0.0):
@@ -964,11 +1148,13 @@ def crawler_trail(P, s, zmax=0.5):
     fingers(P, s, 4, 6, 8, thumb=(30, 0, 6), spread=3)
 
 
-def crawler_grip_shin(P="CRAWLER", s="R", kid="KID", leg="R", back=0.0, close=1.0, zmax=None,
-                      pole=(0.1, -1.0, 0.0), drop=0.14):
+def crawler_grip_shin(P="CRAWLER", s=None, kid="KID", leg="R", back=0.0, close=1.0, zmax=None,
+                      pole=None, drop=0.14):
     """A hand on the outer side of a shin, all six digits wrapped round onto its front. Works in the shin's own frame, so the grip follows the leg in any pose.
     back > 0 = the hand is still short of the leg; close 0..1 (or one value per digit, thumb first) =
     open claw .. shut."""
+    s = s or HOOK_GRIP
+    pole = pole or ((0.1, -1.0, 0.0) if s == "R" else (-0.25, 0.6, 0.8))
     D = DIMS[kid]
     lw, dp = D["torso_w"] / 2, D["depth"]
     pw, pl, pt = CR["palm"]
@@ -1016,28 +1202,27 @@ def crawler_cover_mouth(P="CRAWLER", s="L", kid="KID", slide=1.0, shake=(0.0, 0.
 
 
 def crawler_rest(P="CRAWLER"):
-    """Default pose: lopsided body, crooked head, one leg folded out like a frog's, the other one bent
-    across behind the body (it has to fit under a bed)."""
+    """Default pose: chest propped up, pelvis low, head hanging crooked, both legs folded up beside the
+    body with the knees high (it has to fit under a bed)."""
     o = bpy.data.objects
     for ob in o:
         if ob.name.startswith(P + "_ctrl_") and "_eye_" not in ob.name:
             ob.rotation_euler = (0, 0, 0)
     o[P + "_ctrl_body"].rotation_euler = [rad(a) for a in CR_BODY_ROT]
-    o[P + "_ctrl_body"].location = (0, 0, CR["body"][2] / 2 + 0.035)
-    o[P + "_ctrl_head"].rotation_euler = [rad(a) for a in CR_HEAD_ROT]
+    o[P + "_ctrl_body"].location = (0, 0, CR["body_z"])
     for s in ("L", "R"):
         fingers(P, s, 10, 14, 16, thumb=(40, 0, 10), vary=6, spread=4)
         o[f"{P}_ctrl_eye_{s}"].scale = (1, 1, 1)
-    pose(P, hip_L=(14, 0, -58), knee_L=(-24, 0, 122), hip_R=(8, 0, 30), knee_R=(-10, 0, -120))
-    o[P + "_eye_light"].data.energy = 3.0
+    crawler_legs(P)
+    o[P + "_eye_light"].data.energy = 0.7
     crawler_gaze(P, 0, 0)
 
 
 def crawler_gaze(P, x, z):
-    """Move both pupils inside the glowing eyes (-1..1)."""
-    for s in ("L", "R"):
-        pu = bpy.data.objects[f"{P}_eye_{s}_pupil"]
-        pu.location.x, pu.location.z = x * 0.07, z * 0.07
+    """It has no pupils: where it looks shows in the head, which turns (x, -1..1, + = to its left) and
+    lifts (z) away from its crooked rest angle."""
+    a, b, c = CR_HEAD_ROT
+    bpy.data.objects[P + "_ctrl_head"].rotation_euler = (rad(a - 9.0 * z), rad(b), rad(c + 20.0 * x))
 
 
 # ----------------------------------------------------------------------------- bedroom
@@ -1372,6 +1557,7 @@ def reset_stage():
     aim_lamp((-0.4, 0.6, 0.9))
 
 
+HOOK_GRIP = "L"                          # which hand takes the shin: the far one, seen from the hook camera
 HOOK_KID = (0.5, 1.2)                    # he stands with his back to the bed
 HOOK_CRAWLER = (-0.98, 0.78, 84.0)       # x, y, heading: head just inside the shadow under the bed
 HOOK_CAM = ((1.75, -1.0, 0.3), (0.40, 1.12, 0.88), 16)
@@ -1384,25 +1570,28 @@ NECK_CAM_POV = ((-0.95, 0.7, 0.3), (0.7, 0.98, 0.33), 18)
 NECK_ROOT_RZ = -50.0                     # heading of the copy: half turned, so its feet stay visible beside the head
 
 
-def hook_setup(back=0.0, close=1.0, crawler=None, left=(-0.2, 1.0)):
-    """Opening shot: night, the kid in white stands beside his bed. The crawler lies under it; its right hand
-    is at (back > 0) or on his right shin, the left one stands on the floor at the edge of the bed.
-    The street lamp looks in through the window and puts a warm pool of light on the floor."""
+def hook_setup(back=0.0, close=1.0, crawler=None, plant=(-0.14, 0.47)):
+    """Opening shot: night, the kid in white stands beside his bed. The crawler is folded up under it. The
+    hand of its far arm (HOOK_GRIP) is at (back > 0) or on his right shin, so that arm does not cross its
+    face; the near hand stands on the floor like a spider's leg at the world point `plant` (None = laid
+    back). The street lamp looks in through the window and puts a warm pool of light on the floor."""
     o = bpy.data.objects
     xk, yk = HOOK_KID
     set_costume("KID", "WHITE")
     place("KID", (xk, yk, 0), 90)
     cx, cy, crz = crawler or HOOK_CRAWLER
     place("CRAWLER", (cx, cy, 0), crz)
+    crawler_legs("CRAWLER")
     crawler_grip_shin(back=back, close=close, zmax=0.56)
+    other = "R" if HOOK_GRIP == "L" else "L"
     upd()
     Minv = o["CRAWLER_ctrl_root"].matrix_world.inverted()
-    if left is None:
-        crawler_trail("CRAWLER", "L")
+    if plant is None:
+        crawler_trail("CRAWLER", other)
     else:
-        lp = Minv @ Vector((left[0], left[1], 0.0))
-        crawler_plant("CRAWLER", "L", lp.x, lp.y, yaw=8, pole=(0.0, 1.0, 0.45))
-    crawler_gaze("CRAWLER", 0.25, 0.35)
+        lp = Minv @ Vector((plant[0], plant[1], 0.0))
+        crawler_plant("CRAWLER", other, lp.x, lp.y, yaw=-10 if other == "R" else 8, zmax=0.54)
+    crawler_gaze("CRAWLER", 0.0, 0.0)
     ub = o["LGT_night_underbed"]
     ub.location, ub.data.energy = (BED["x1"] + 0.9, yk - 1.1, 0.25), 8
     lamp_head_to((0.72, RY + 0.7, 1.8))                 # seen through the window, beside him
